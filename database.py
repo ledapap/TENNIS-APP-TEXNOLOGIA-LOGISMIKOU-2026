@@ -1,12 +1,20 @@
 # ΟΛΟΙ ΟΙ ΔΡΟΜΟΙ ΟΔΗΓΟΥΝ ΣΤΑ DATABASES ΠΑΙΔΙΑ
-
+import sys
 import sqlite3
 from datetime import date                                   # to convert "2026-12-05" into an actual date
 from pathlib import Path                                    # to make the file path for tennis.db
 
 
 FOLDER = Path(__file__).parent                              # "__file__" means the full path of this file. Path(...) turns it into a path object and .parent means "the folder this file is in"
-DB_FILE = FOLDER / "tennis.db"
+
+if getattr(sys, "frozen", False):                           # sys checks info about the running program. "frozen" means for PyInstaller, that the program is running as an exe. This is to prevent the database from losing its stuff after we close the application
+    save_folder = Path(sys.executable).parent
+else:
+    save_folder = FOLDER
+
+DB_FILE = save_folder / "tennis.db"
+
+
 
 # TEST CUSTOMERS TEMPORARY
 TEST_CUSTOMERS = [
