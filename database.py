@@ -1,7 +1,7 @@
 # ΟΛΟΙ ΟΙ ΔΡΟΜΟΙ ΟΔΗΓΟΥΝ ΣΤΑ DATABASES ΠΑΙΔΙΑ
 import sys
 import sqlite3
-from datetime import date                                   # to convert "2026-12-05" into an actual date
+from datetime import date, timedelta                        # to convert "2026-12-05" into an actual date
 from pathlib import Path                                    # to make the file path for tennis.db
 
 
@@ -16,11 +16,21 @@ DB_FILE = save_folder / "tennis.db"
 
 
 
-# TEST CUSTOMERS TEMPORARY
+# TEST CUSTOMERS
 TEST_CUSTOMERS = [
     ("John", "Doe", "johnd", "password123"),
     ("Jane", "Smith", "janes", "mypassword"),
     ("Alice", "Johnson", "alicej", "alice123"),
+    ("Jim", "Bookey", "tsimpouki", "mouareseinatrww")
+]
+
+# TEST BOOKINGS
+TEST_BOOKINGS = [
+    ("johnd", 5, "17:00"),
+    ("johnd", 7, "13:00"),
+    ("janes", 17, "19:00"),
+    ("alicej", 3, "11:00"),
+    ("tsimpouki", 5, "12:00")
 ]
 
 
@@ -70,6 +80,27 @@ def setup():
                 "INSERT INTO customers (first_name, last_name, username, password) VALUES (?, ?, ?, ?)",
                 customer,
             )
+
+
+        # this loop makes sure we fill the calendar with those fake bookings for the next 12 months
+        today = date.today()
+        for months in range(12):                                             # for 0-11
+            m = today.month - 1 + months                                    # πχ για months = 1 --> m = 12 -1 + 1 = 12
+            year = today.year + m // 12                                     # πχ για months = 1 --> year = 2026 + 12 div 12 = 2027
+            month = m % 12 + 1                                              # πχ για months = 1 --> month = 12 mod 12 + 1 = 1
+
+            # the inner loop inserts the bookings for each month, so that we have reoccuring bookings
+            for username, day, start_time in TEST_BOOKINGS:                  # this 'for' looks up customer'd id by username
+                row = conn.execute(
+                    "SELECT id FROM customers WHERE username = ?",
+                    (username,),
+                ).fetchone()
+                customer_id = row[0]
+
+                conn.execute(                                                       # and then here we insert the booking based on the customer's id
+                    "INSERT INTO bookings (customer_id, class_date, start_time) VALUES (?, ?, ?)",
+                    (customer_id, date(year, month, day).isoformat(), start_time),
+                )
 
     conn.commit()
     conn.close()
@@ -195,6 +226,7 @@ def get_bookings_for_user(username):
             user_bookings[day] = []
         user_bookings[day].append(f"{start_time}  Booked")
     return user_bookings
+
 
 
 # cancel the booking
