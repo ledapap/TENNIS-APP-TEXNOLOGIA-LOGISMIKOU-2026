@@ -84,10 +84,10 @@ def setup():
 
         # this loop makes sure we fill the calendar with those fake bookings for the next 12 months
         today = date.today()
-        for months in range(12):                                             # for 0-11
-            m = today.month - 1 + months                                    # πχ για months = 1 --> m = 12 -1 + 1 = 12
-            year = today.year + m // 12                                     # πχ για months = 1 --> year = 2026 + 12 div 12 = 2027
-            month = m % 12 + 1                                              # πχ για months = 1 --> month = 12 mod 12 + 1 = 1
+        for i in range(12):                                             # for 0-11
+            m = today.month - 1 + i                                         # πχ για i = 1 --> m = 12 -1 + 1 = 12 (Ιανουαριος αλλα μετρημενος απο 0-11)
+            year = today.year + m // 12                                     # πχ για i = 1 --> year = 2026 + 12 div 12 = 2027
+            month = m % 12 + 1                                              # πχ για i = 1 --> month = 12 mod 12 + 1 = 1 (οποτε κανουμε mod και +1 για να το φερουμε στα ισια του)
 
             # the inner loop inserts the bookings for each month, so that we have reoccuring bookings
             for username, day, start_time in TEST_BOOKINGS:                  # this 'for' looks up customer'd id by username
