@@ -187,19 +187,25 @@ def cancel_booking(customer_id, class_date, start_time):
 
 
 def get_bookings():
-    """All bookings in the shape the calendar already uses: {date: ["17:00  Booked", ...]}"""
+    """All bookings in the shape the calendar already uses: {date: ["17:00  Booked by johnd", ...]}"""
     conn = connect()
     rows = conn.execute(
-        "SELECT class_date, start_time FROM bookings ORDER BY class_date, start_time"
+        """
+        SELECT b.class_date, b.start_time, c.username
+        FROM bookings as b
+        INNER JOIN customers as c
+        on c.id = b.customer_id
+        ORDER BY b.class_date, b.start_time
+        """
     ).fetchall()
     conn.close()
 
     bookings = {}
-    for class_date, start_time in rows:
+    for class_date, start_time, username in rows:
         day = date.fromisoformat(class_date)        # "2026-12-05" -> date(2026, 12, 5)
         if day not in bookings:
             bookings[day] = []
-        bookings[day].append(f"{start_time}  Booked")
+        bookings[day].append(f"{start_time}  Booked by {username}")
     return bookings
 
 

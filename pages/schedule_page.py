@@ -70,7 +70,8 @@ class SchedulePage(ctk.CTkFrame):
                                         text="",
                                         font=("Arial", 14),
                                         text_color=TEXT,
-                                        justify="left")
+                                        justify="left",
+                                        wraplength=450)
         self.classes_lbl.pack(padx=15, pady=(0, 10))
 
 
@@ -198,11 +199,16 @@ class SchedulePage(ctk.CTkFrame):
         )
 
         if self.booked_times:
+            booked_lines = []
+            for booking in self.app.bookings.get(day, []):
+                start_time, username = booking.split("  Booked by ")
+                booked_lines.append(f"{start_time} by {username}")
             self.classes_lbl.configure(
-                text="Booked: " + ", ".join(sorted(self.booked_times))
+                text="Booked: " + ", ".join(booked_lines)
             )
         else:
             self.classes_lbl.configure(text="Choose an available time (10:00-21:00).")
+
 
         for widget in self.slots_frame.winfo_children():
             widget.destroy()
